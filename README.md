@@ -1,18 +1,14 @@
 # PML
 
-Assignments for PML. Each assignment folder has a `report/` with a LaTeX report (`main.tex`) and
-`src/` with the code.
 
 ## Getting the LaTeX report to compile (one-time setup)
 
-The editor extension **does not compile LaTeX by itself**. It calls a LaTeX installation on your
-computer, so you need to do step 1 first.
+Okay you need a tex compiler on your pc. Download one so the extension in vs code can call it.
 
 ### 1. Install LaTeX
 
 **Windows**
-1. Install MiKTeX: <https://miktex.org/download> (keep the defaults).
-   During installation, set *"Install missing packages on-the-fly"* to **Yes**.
+1. Install MiKTeX: <https://miktex.org/download> 
 2. Install Perl (needed by `latexmk`, which MiKTeX does not include). In a terminal:
    ```
    winget install StrawberryPerl.StrawberryPerl
@@ -51,21 +47,10 @@ From a terminal instead:
 ```
 cd A2/report
 latexmk main.tex
+# persistent compile on save -- i use this btw and it works here, its what i usually do 
+latexmk -pvc -pdf main.tex
 ```
 
-### Troubleshooting
 
-- **"Recipe terminated with fatal error: spawn latexmk ENOENT"**: the editor can't find LaTeX.
-  Check step 1, then fully quit and reopen the editor.
-- **Windows: "latexmk: could not find the script engine 'perl'"**: Strawberry Perl is missing,
-  or you didn't restart the editor/terminal after installing it.
-- **Windows: a MiKTeX window asks to install a package**: click Install (happens the first time
-  a package is used).
-- **Errors in the log**: click the TeX icon in the left sidebar → *View LaTeX compiler logs*. The first
-  error is usually the real one.
+Otherwise get claude to set it up for you. 
 
-## Working together
-
-- `git pull` before you start, commit small and often, `git push` when you're done.
-- Write in different sections/files when possible to avoid merge conflicts.
-- Don't commit build files. `.gitignore` already handles this.
