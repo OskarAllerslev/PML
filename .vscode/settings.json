@@ -1,0 +1,15 @@
+{
+  // Shared settings for this repo only. They override your own settings just for these keys.
+
+  // LaTeX Workshop: compile with latexmk on every save, build files go in build/ next to main.tex
+  "latex-workshop.latex.recipe.default": "latexmk",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.outDir": "%DIR%/build",
+  "latex-workshop.latex.autoClean.run": "never",
+
+  // Tidy whitespace in .tex files only (keeps diffs clean between Windows and Mac)
+  "[latex]": {
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true
+  }
+}
