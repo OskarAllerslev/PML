@@ -17,6 +17,12 @@ build/
 __pycache__/
 .ipynb_checkpoints/
 
+# R
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
 # OS
 .DS_Store
 Thumbs.db
