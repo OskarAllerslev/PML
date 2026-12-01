@@ -14,14 +14,18 @@
 \graphicspath{{figures/}}
 
 \title{PML -- Assignment 2}
-\author{Name 1 \and Name 2 \and Name 3}
+\author{Oskar \and Markus \and Jan - Group 6}
 \date{\today}
 
 \begin{document}
 \maketitle
 
-\section{Introduction}
-test 
-john porky
+## Exercise 11.3
+
+We use the inverse transform sampling method from the slides from tuesday, week 3. The Cauchy density (11.8) is $p(y) = \frac{1}{\pi}\frac{1}{1+y^2}$. Its cumulative distribution function is
+$$h(y) = \int_{-\infty}^{y} \frac{1}{\pi}\frac{1}{1+t^2}\,dt = \frac{1}{\pi}\arctan(y) + \frac{1}{2}.$$
+Since $p(y) > 0$, $h$ is continuous and strictly increasing, and it maps $\mathbb{R}$ onto $(0,1)$, so it has an inverse. Setting $z = h(y)$ and solving for $y$ gives
+$$y = f(z) = h^{-1}(z) = \tan\!\big(\pi(z - \tfrac{1}{2})\big).$$
+If $z \sim U(0,1)$, then $p(y) = p(z)\left|\frac{dz}{dy}\right| = h'(y) = \frac{1}{\pi}\frac{1}{1+y^2}$, so $y$ is Cauchy distributed.
 
 \end{document}
