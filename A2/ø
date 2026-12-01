@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=2em,
+  aboveskip=4pt,
+  belowskip=4pt,
+}
+
+% less whitespace around floats and captions
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{0pt}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage[nameinlink]{cleveref}
+
+\graphicspath{{figures/}}
+
+\title{PML -- Assignment 2}
+\author{Oskar \and Markus \and Jan - Group 6}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Exercise 11.3}
+
+We use the inverse transform sampling method from the slides from Tuesday, week 3. The Cauchy density (11.8) is $p(y) = \frac{1}{\pi}\frac{1}{1+y^2}$. Its cumulative distribution function is
+\begin{align*}
+  h(y) = \int_{-\infty}^{y} \frac{1}{\pi}\frac{1}{1+t^2}\,dt = \frac{1}{\pi}\arctan(y) + \frac{1}{2}.
+\end{align*}
+Since $p(y) > 0$, $h$ is continuous and strictly increasing, and it maps $\mathbb{R}$ onto $(0,1)$, so it has an inverse. Setting $z = h(y)$ and solving for $y$ gives
+\begin{align*}
+  y = f(z) = h^{-1}(z) = \tan\!\big(\pi(z - \tfrac{1}{2})\big).
+\end{align*}
+If $z \sim U(0,1)$, then $p(y) = p(z)\left|\frac{dz}{dy}\right| = h'(y) = \frac{1}{\pi}\frac{1}{1+y^2}$, so $y$ is Cauchy distributed.
+\section{Programming Exercise}
+We are given the function 
+\begin{align*}
+  \tilde{P}(x) = e^{-x^2/2} \left( \sin(x)^2 + 3 \cos(x)^2 \sin(7 x)^2 + 1 \right) \qquad x \in [-3, 3]
+\end{align*}
+and the task is to sample from this and get an estimate for $EX^2$.
+We use rejection sampling with respectively a uniform and a normal proposal, and self-normalized importance sampling with a normal proposal.
+For each method and $N \in \{10, 100, 1000\}$ we repeat the estimation $R = 1000$ times and compute the mean and standard deviation of the estimates.\\
+% explain the rejection sampling
+\textbf{Rejection sampling} is where we are interested in $P(x) = \tilde{P}(x)/Z$ but $Z$ is never needed.
+We then pick a density that we can sample from, we use uniform on $[-3,3]$ and standard gaussian in the following.
+We also pick $M \in \mathbb{R}^+$ s.t. $\tilde{P}(x) \leq M q(x)$, where $q$ is the associated density for the chosen distribution.
+We have chosen $M$ as the maximum of $\tilde{P}/q$ over a grid of $100\,000$ points on $[-3,3]$, as shown below
+\begin{lstlisting}
+M_unif = (p(grid) / q_uniform(grid)).max()
+M_norm = (p(grid) / q_normal(grid)).max()
+\end{lstlisting}
+Then the process is as follows
+\begin{enumerate}
+  \item Draw $X$ from $q$
+  \item Draw a uniform $u$ r.v. on $(0,1)$
+  \item Accept the drawn $X$ if $u M q(X) \leq \tilde{P}(X)$
+\end{enumerate}
+The accepted samples are then exactly distributed according to $P$, and the acceptance rate is $Z/M$.\\
+% explain importance sampling
+\textbf{Importance sampling} is just sampling corresponding to the following
+\begin{align*}
+  \widehat{EX^2} = \frac{\sum_{i = 1}^N w_i x_i^2}{\sum_{i=1}^N w_i} \qquad w_i = \frac{\tilde{P}(x_i)}{q(x_i)}
+\end{align*}
+where $x_i$ are iid samples from the proposal $q$, here $N(0,1)$. Dividing by $\sum_i w_i$ removes the unknown $Z$, so nothing is rejected.\\
+% analyze results
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width = \textwidth]{p1_exercise.png}
+  \caption{The left plot shows the mean with standard deviation as a function of the sample size $N$. The right plot shows the standard error of the estimate as a function of $N$.}
+  \label{fig:sampling}
+\end{figure}
+As seen in \cref{fig:sampling} and \cref{tab:sampling-results} all the methods give estimates close to the true value, and at the same $N$ the standard deviations are almost identical, so in terms of accuracy the methods are equally good.
+The difference is in how many draws are needed.
+With acceptance rates of $0.25$ and $0.58$, rejection sampling needs about $4N$ proposals with the uniform and $1.7N$ with the normal to get $N$ samples, while importance sampling only uses $N$.
+Importance sampling therefore gives the same accuracy with the fewest draws and is also the fastest in \cref{tab:sampling-results}, so it is preferred, and among the rejection samplers the normal proposal is preferred over the uniform.
+Part of the difference in computation time is due to our implementation, since the rejection sampler draws one number at a time in a loop while importance sampling draws all $N$ at once.
+\begin{table}[htbp]
+  \centering
+  \caption{Estimates of $EX^2$ over $R = 1000$ independent repetitions for each method and sample size $N$. The true value is $EX^2 \approx 0.9148$.}
+  \label{tab:sampling-results}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Method & $N$ & Mean & SD & Acc.\ rate & ms/estimate \\
+    \midrule
+    RS, uniform proposal  & 10   & 0.9089 & 0.4245 & 0.270 & 0.205  \\
+                          & 100  & 0.9117 & 0.1304 & 0.252 & 2.019  \\
+                          & 1000 & 0.9152 & 0.0424 & 0.250 & 20.363 \\
+    \midrule
+    RS, normal proposal   & 10   & 0.9184 & 0.4117 & 0.610 & 0.057  \\
+                          & 100  & 0.9260 & 0.1284 & 0.586 & 0.544  \\
+                          & 1000 & 0.9134 & 0.0428 & 0.584 & 5.438  \\
+    \midrule
+    SNIS, normal proposal & 10   & 0.9047 & 0.4252 & --    & 0.015  \\
+                          & 100  & 0.9116 & 0.1378 & --    & 0.019  \\
+                          & 1000 & 0.9147 & 0.0423 & --    & 0.058  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\section{Pyro exercise}
+We are tasked to simulate from a mixture model.
+\begin{align*}
+  X &= \sum_{i=1}^N  U_i X_i 
+\end{align*}
+$$x \mid k \sim \mathcal N(\mu_k, I), \qquad \mu_1 = \begin{pmatrix}1\1\end{pmatrix},\ \mu_2 = \begin{pmatrix}3\5\end{pmatrix}$$
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width = 0.8]{pyro_plot.png}
+  \caption{The left plot shows the mean with standard deviation as a function of the sample size $N$. The right plot shows the standard error of the estimate as a function of $N$.}
+  \label{fig:sampling}
+\end{figure}
+
+
+
+
+
+
+
+
+
+\newpage
+
+\appendix
+
+\section{Code}
+
+\begin{lstlisting}
+import time
+import numpy as np
+import matplotlib.pyplot as plt
+
+grid = np.linspace(-3, 3, 100000)
+rng = np.random.default_rng(1)
+
+
+def p(x):
+    #assert(abs(x) <= 3)
+    inside = (x >= -3) & (x <=3) 
+    res = np.exp(-(x*x) * 0.5) * ( np.sin(x)**2 + 3 * np.cos(x)**2 * np.sin(7 * x)**2 +1)
+    return res * inside
+
+def q_uniform(x):
+    return np.full_like(x, 1/6)
+
+def q_normal(x):
+    return np.exp(-x**2 * 0.5) / np.sqrt(2 * np.pi)
+
+class RejectionSampler:
+    def __init__(self, name, p, q_sample, q_pdf, M):
+        self.name = name
+        self.p = p
+        self.q_sample = q_sample
+        self.q_pdf = q_pdf
+        self.M = M
+
+    def sample(self, N):
+        accepted, tried = [], 0
+        while len(accepted) < N:
+            O = rng.uniform(0,1)
+            X = self.q_sample()
+            tried += 1
+            if O * self.M * self.q_pdf(X) <= self.p(X):
+                accepted.append(X)
+        return np.array(accepted), N / tried 
+
+
+    def estimate(self, N):
+        samples, rate = self.sample(N)
+        return np.mean(samples**2), rate
+
+class SNIS:
+    def __init__(self, name, p, q_sample, q_pdf):
+        self.name = name
+        self.p = p
+        self.q_sample = q_sample
+        self.q_pdf = q_pdf
+
+    def estimate(self, N):
+        x = self.q_sample(N)
+        w = self.p(x) / self.q_pdf(x)
+        return np.sum(w * x**2) / np.sum(w), None
+
+
+def run_experiment(methods, Ns, R):
+    results = {}
+    for m in methods:
+        for N in Ns:
+            estimates, rates = [], []
+            t0 = time.perf_counter()
+            for r in range(R):
+                est, rate = m.estimate(N)
+                estimates.append(est)
+                rates.append(rate)
+            elapsed = time.perf_counter() - t0
+            results[(m.name, N)] = {
+                "mean": np.mean(estimates), 
+                "sd": np.std(estimates, ddof = 1),
+                "rate": None if rates[0] is None else np.mean(rates),
+                "time": elapsed / R,
+             }
+    return results
+
+
+if __name__ == "__main__":
+    M_unif = (p(grid) / q_uniform(grid)).max()
+    M_norm = (p(grid) / q_normal(grid)).max()
+
+    methods = [
+        RejectionSampler("RS uniform", p, lambda: rng.uniform(-3, 3), q_uniform, M_unif),
+        RejectionSampler("RS normal", p, lambda: rng.normal(0, 1), q_normal, M_norm),
+        SNIS("SNIS normal", p, lambda n: rng.normal(0, 1, n), q_normal),
+    ]
+    Ns = [10, 100, 1000]
+    R = 1000
+
+    results = run_experiment(methods, Ns, R)
+
+\end{lstlisting}
+
+
+
+
+
+\end{document}

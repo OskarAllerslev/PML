@@ -123,6 +123,29 @@ Part of the difference in computation time is due to our implementation, since t
   \end{tabular}
 \end{table}
 
+
+\section{Pyro exercise}
+We are tasked to simulate from a mixture model.
+\begin{align*}
+  f(x) &= \sum_{i=1}^N  w_i P_i(x) \qquad  N = 2
+\end{align*}
+Where the distributions are two gaussian and the weights are bernoulli.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width = 0.8]{pyro_plot.png}
+  \caption{The left plot shows the mean with standard deviation as a function of the sample size $N$. The right plot shows the standard error of the estimate as a function of $N$.}
+  \label{fig:sampling}
+\end{figure}
+
+
+
+
+
+
+
+
+
 \newpage
 
 \appendix
@@ -206,28 +229,6 @@ def run_experiment(methods, Ns, R):
     return results
 
 
-def print_table(results):
-    print(f"{'method':<12} {'N':>6} {'mean':>8} {'sd':>8} {'acc. rate':>10} {'ms/est':>8}")
-    for (name, N), r in results.items():
-        rate = "-" if r["rate"] is None else f"{r['rate']:.3f}"
-        print(f"{name:<12} {N:>6} {r['mean']:>8.4f} {r['sd']:>8.4f} {rate:>10} {1000 * r['time']:>8.3f}")
-
-def plot_results(results, methods, Ns, true_value):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
-    for i, m in enumerate(methods):
-        means = [results[(m.name, N)]["mean"] for N in Ns]
-        sds = [results[(m.name, N)]["sd"] for N in Ns]
-        x = np.array(Ns) * (1 + 0.06 * (i - 1))  # small shift so error bars don't overlap
-        ax1.errorbar(x, means, yerr=sds, capsize=3, marker="o", label=m.name)
-        ax2.plot(Ns, sds, marker="o", label=m.name)
-    ax1.axhline(true_value, color="black", linestyle="--", label="true value")
-    ax1.set(xscale="log", xlabel="N", ylabel="estimate of E[X²]", title="Mean ± sd over repetitions")
-    ax2.set(xscale="log", yscale="log", xlabel="N", ylabel="sd of estimator", title="Estimator sd")
-    ax1.legend()
-    ax2.legend()
-    fig.tight_layout()
-
-
 if __name__ == "__main__":
     M_unif = (p(grid) / q_uniform(grid)).max()
     M_norm = (p(grid) / q_normal(grid)).max()
@@ -241,28 +242,10 @@ if __name__ == "__main__":
     R = 1000
 
     results = run_experiment(methods, Ns, R)
-    print_table(results)
-    true_value = np.trapezoid(grid**2 * p(grid), grid) / np.trapezoid(p(grid), grid)
-    print(f"true EX^2 = {true_value:.4f}")
-    plot_results(results, methods, Ns, true_value)
-    plt.show()
-
-
-
-
-
-
-
-
-
-
-
-
 
 \end{lstlisting}
 
 
-test
 
 
 
