@@ -59,7 +59,7 @@ Since $p(y) > 0$, $h$ is continuous and strictly increasing, and it maps $\mathb
 \end{align*}
 If $z \sim U(0,1)$, then $p(y) = p(z)\left|\frac{dz}{dy}\right| = h'(y) = \frac{1}{\pi}\frac{1}{1+y^2}$, so $y$ is Cauchy distributed.
 \section{Programming Exercise}
-We are given the function 
+We are given the function
 \begin{align*}
   \tilde{P}(x) = e^{-x^2/2} \left( \sin(x)^2 + 3 \cos(x)^2 \sin(7 x)^2 + 1 \right) \qquad x \in [-3, 3]
 \end{align*}
@@ -125,17 +125,35 @@ Part of the difference in computation time is due to our implementation, since t
 
 
 \section{Pyro exercise}
-We are tasked to simulate from a mixture model.
+We simulate from a mixture of $K=2$ gaussians
 \begin{align*}
-  f(x) &= \sum_{i=1}^N  w_i P_i(x) \qquad  N = 2
+  p(x) = \sum_{k=1}^{2} \pi_k \mathcal{N}(x \mid \mu_k, I), \qquad
+  \pi = (\tfrac12, \tfrac12), \quad \mu_1 = (1,1)^T, \quad \mu_2 = (3,5)^T.
 \end{align*}
-Where the distributions are two gaussian and the weights are bernoulli.
+To sample we first draw the component $z \sim \text{Categorical}(\pi)$ and then
+$x \mid z \sim \mathcal{N}(\mu_z, I)$. In Pyro this is two \texttt{pyro.sample}
+statements inside a \texttt{pyro.plate}, so that $n = 500$ points are drawn
+independently. Since the covariance is $I$, $x_1$ and $x_2$ are
+independent within each component. Using Bayes on the component we get
+\begin{align*}
+  p(x_2 \mid x_1) = \sum_{k=1}^{2} \lambda_k(x_1)\, \mathcal{N}(x_2 \mid \mu_{k,2}, 1),
+  \qquad
+  \lambda_k(x_1) = \frac{\pi_k \mathcal{N}(x_1 \mid \mu_{k,1}, 1)}
+                        {\sum_{j} \pi_j \mathcal{N}(x_1 \mid \mu_{j,1}, 1)},
+\end{align*}
+which is again a gaussian mixture, now with weights $\lambda_k(x_1)$ (same idea as
+Exercise 9.10). For $x_1 = 2$ the point is equally far from $\mu_{1,1}=1$ and
+$\mu_{2,1}=3$, so $\lambda = (0.5, 0.5)$ and the density is bimodal with peaks at
+$1$ and $5$. For $x_1 = 3$,
+\begin{align*}
+  \lambda_1 = \frac{e^{-2}}{e^{-2} + 1} \approx 0.12, \qquad \lambda_2 \approx 0.88,
+\end{align*}
+so most of the mass is around $x_2 = 5$.
 
 \begin{figure}[htbp]
-  \centering
-  \includegraphics[width = 0.8]{pyro_plot.png}
-  \caption{The left plot shows the mean with standard deviation as a function of the sample size $N$. The right plot shows the standard error of the estimate as a function of $N$.}
-  \label{fig:sampling}
+  \includegraphics[width=0.8\textwidth]{pyro_plot.png}
+  \caption{500 samples from the gaussian mixture.}
+\label{fig:sampling}
 \end{figure}
 
 
@@ -163,7 +181,7 @@ rng = np.random.default_rng(1)
 
 def p(x):
     #assert(abs(x) <= 3)
-    inside = (x >= -3) & (x <=3) 
+    inside = (x >= -3) & (x <=3)
     res = np.exp(-(x*x) * 0.5) * ( np.sin(x)**2 + 3 * np.cos(x)**2 * np.sin(7 * x)**2 +1)
     return res * inside
 
@@ -189,7 +207,7 @@ class RejectionSampler:
             tried += 1
             if O * self.M * self.q_pdf(X) <= self.p(X):
                 accepted.append(X)
-        return np.array(accepted), N / tried 
+        return np.array(accepted), N / tried
 
 
     def estimate(self, N):
@@ -221,7 +239,7 @@ def run_experiment(methods, Ns, R):
                 rates.append(rate)
             elapsed = time.perf_counter() - t0
             results[(m.name, N)] = {
-                "mean": np.mean(estimates), 
+                "mean": np.mean(estimates),
                 "sd": np.std(estimates, ddof = 1),
                 "rate": None if rates[0] is None else np.mean(rates),
                 "time": elapsed / R,
