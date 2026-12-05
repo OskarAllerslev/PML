@@ -68,7 +68,7 @@ and the task is to sample from this and get an estimate for $EX^2$.
 We use rejection sampling with respectively a uniform and a normal proposal, and self-normalized importance sampling with a normal proposal.
 For each method and $N \in \{10, 100, 1000\}$ we repeat the estimation $R = 1000$ times and compute the mean and standard deviation of the estimates.\\
 % explain the rejection sampling
-\textbf{Rejection sampling} is where we are interested in $P(x) = \tilde{P}(x)/Z$ but $Z$ is never needed.
+Rejection sampling is where we are interested in $P(x) = \tilde{P}(x)/Z$ but $Z$ is never needed.
 We then pick a density that we can sample from, we use uniform on $[-3,3]$ and standard gaussian in the following.
 We also pick $M \in \mathbb{R}^+$ s.t. $\tilde{P}(x) \leq M q(x)$, where $q$ is the associated density for the chosen distribution.
 We have chosen $M$ as the maximum of $\tilde{P}/q$ over a grid of $100\,000$ points on $[-3,3]$, as shown below
@@ -84,7 +84,7 @@ Then the process is as follows
 \end{enumerate}
 The accepted samples are then exactly distributed according to $P$, and the acceptance rate is $Z/M$.\\
 % explain importance sampling
-\textbf{Importance sampling} is just sampling corresponding to the following
+Importance sampling is just sampling corresponding to the following
 \begin{align*}
   \widehat{EX^2} = \frac{\sum_{i = 1}^N w_i x_i^2}{\sum_{i=1}^N w_i} \qquad w_i = \frac{\tilde{P}(x_i)}{q(x_i)}
 \end{align*}
