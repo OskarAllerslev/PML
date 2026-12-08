@@ -263,11 +263,12 @@ high. More chains or longer runs would improve the diagnostics for the weights.
 \end{figure}
 
 \subsection{Posterior representation}
-In SVI the posterior is approximated by a parametric guide $q_\phi(\theta)$, fitted by
-maximizing the ELBO. With \texttt{AutoDelta} this is a point mass (the MAP estimate),
-with \texttt{AutoDiagonalNormal} a gaussian with independent coordinates. In NUTS the
-posterior is represented by samples from a Markov chain with $p(\theta \mid D)$ as
-stationary distribution, and expectations are averages over the samples.
+In SVI the posterior is approximated by a guide $q_\phi(\theta)$, fitted by maximizing
+the ELBO (Pyro lecture, slides 14 and 69 to 71). We can use a predefined AutoGuide (slide 69). With \texttt{AutoDelta} the guide is a
+point mass, so SVI gives the MAP estimate, and with \texttt{AutoDiagonalNormal} it is a
+gaussian with independent coordinates. In NUTS the posterior is represented by samples
+from a Markov chain with $p(\theta \mid D)$ as stationary distribution (slide 64), and
+expectations are averages over the samples.
 
 \subsection{Advantages and disadvantages}
 SVI is fast, scales to large data with minibatches, and gives a guide we can sample
