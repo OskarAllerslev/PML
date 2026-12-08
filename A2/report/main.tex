@@ -182,8 +182,7 @@ $\log \tilde{P}(x) = -x^2/2 + \log(\sin^2 x + 3\cos^2 x \sin^2 7x + 1)$; the nor
 constant is not needed. As in the lecture we run 2 chains with 100 warm-up steps and
 2000 samples each. This gives $\widehat{EX^2} = 0.877$, compared to the true value $0.915$.
 From \texttt{arviz.summary} we get $\hat{R} = 1.00$, so the two chains agree, and a bulk ESS
-of 588 (tail ESS 737) out of 4000 samples. This is above the rule of thumb of 400 from the
-lecture, but it also shows that the samples are strongly correlated: only about 15\% of
+of 588 (tail ESS 737) out of 4000 samples. This is above the rule of thumb of 400 from slide page 71 (although this was for 4 chains), but it also shows that the samples are strongly correlated. Only about 15\% of
 them count as independent. With an ESS of 588 the Monte Carlo error of the estimate is
 around $0.04$, so the difference to the true value is within the expected noise. The
 correlation comes from the factor $\sin^2(7x)$, which makes the density very wiggly with
@@ -198,8 +197,8 @@ many local modes that the sampler has to move between, see \cref{fig:nuts-trace}
 
 \subsection{Different sample sizes}
 For $N \in \{10, 100, 1000\}$ we repeat the NUTS estimate $R = 100$ times. Here we use a
-single chain per run, since starting several chains (processes) for every repetition would
-make the runtime much longer. The results are in \cref{tab:nuts} and \cref{fig:nuts-repeat}.
+single chain per run, since starting several chains for every repetition would
+make the runtime much longer, atleast on our slow computer. The results are in \cref{tab:nuts} and \cref{fig:nuts-repeat}.
 
 \begin{table}[htbp]
   \centering
@@ -232,12 +231,12 @@ sample needs several gradient evaluations plus warm-up. For this one-dimensional
 rejection sampling and in particular importance sampling therefore perform better. The
 advantage of NUTS is that it scales to high dimensions, where rejection and importance
 sampling break down because almost all proposals end up outside the region where the
-density is large.
+density is large (curse of dimensionality).
 
 \section{Pyro advanced modelling}
 
 \subsection{NUTS for the Iris model}
-We keep the Iris model from the SVI notebook (two tanh hidden layers, $\mathcal{N}(0,1)$
+We keep the Iris model from the SVI handout notebook (two tanh hidden layers, $\mathcal{N}(0,1)$
 priors on all weights and biases) and replace SVI with NUTS, following the NUTS example
 from the Pyro lecture. We use 2 chains with 200 warm-up steps and 500 samples each.
 The posterior predictive on the test set is obtained with \texttt{Predictive} using the
@@ -272,22 +271,16 @@ stationary distribution, and expectations are averages over the samples.
 
 \subsection{Advantages and disadvantages}
 SVI is fast, scales to large data with minibatches, and gives a guide we can sample
-from directly. But it is only as good as the guide family: a diagonal gaussian ignores
+from directly. But it is only as good as the guide family. A diagonal gaussian ignores
 correlations and typically underestimates the variance. NUTS is asymptotically exact,
 captures correlations and comes with diagnostics like $\hat{R}$ and ESS, but it is much
 slower and scales badly to many parameters and large data. Our NUTS run took about ten minutes,
  while SVI on the same model runs in seconds.
 
-For Iris the data set is small (100 training points) and the network has only 73
+For Iris the data set is small, about 100 training points, and the network has only 73
 parameters, so NUTS is feasible and gives a proper posterior, which makes it the better
 choice if we can afford the runtime. For a larger network or data set SVI would be the
 only practical option.
-
-In the coin flip problem there is a single parameter with a conjugate Beta posterior,
-so both methods work well: NUTS mixes easily in one dimension, and SVI with a Beta guide
-can match the exact posterior. The same holds for the linear regression example from
-the lecture, where NUTS and SVI give nearly the same posterior means. The difference
-between the methods only really shows for the larger, multimodal Iris model.
 
 \section{Programming GPs}
 
@@ -306,7 +299,7 @@ correlation length is about $1/\sqrt{\gamma} \approx 0.3$.
 \end{figure}
 
 \subsection{Mauna Loa}
-Let $S$ be the training inputs (1958--1968) with normalized observations $y$, noise
+Let $S$ be the training inputs (1958 to 1968) with normalized observations $y$, noise
 variance $\sigma^2$, and test inputs $x^*$ (1968--1973). By eq.~(66) in the notes,
 $p(f^* \mid y, S \cup x^*) = \mathcal{N}(\mu^*, \Sigma^*)$ with
 \begin{align*}
